@@ -1,9 +1,33 @@
 from django.shortcuts import render
 from .models import *
+from django.db.models import Count, Avg, Min, Max
 # Create your views here.
 
-def index(request):
-    pass
+def task1(request):
+  books = Book.objects.filter(is_available=True).order_by('title')
+
+  return render(request, 'task1.html', {'books': books})
+
+def task2(request):
+  id_a = 3
+  books = Book.objects.filter(author=id_a).order_by('-publication_year')
+
+  return render(request, 'task2.html', {'books': books, 'author': Author})
+
+def task3(request):
+  books = Book.objects.count()
+  avg_price = Book.objects.aggregate(
+        avg_price=Round(Avg('price'), 2)
+    )
+  old = Book.objects.aggregate(min=Min('publication_year'))
+  new = Book.objects.aggregate(max=Max('publication_year'))
+
+  return render(request, 'task2.html', {'books': books, 'avg_price': avg_price, 'old': old, 'new': new})
+
+def task4(request):
+  books = Book.objects.filter(price__gt=1000, publication_year__lt = 1980).order_by('-price')
+
+  return render(request, 'task4.html', {'books': books})
 # Задание 1.
 
 # Создайте функцию, которая должна: 
@@ -18,8 +42,6 @@ def index(request):
 #     если книг нет — покажите сообщение: «Нет доступных книг».
      
 # Подсказка: {% empty %} - если нет данных
-
-
 
 # Задание 2
 
@@ -37,8 +59,6 @@ def index(request):
 #     если у автора нет книг — напишите: «У этого автора пока нет книг в каталоге».
  
 # Подсказка: Для получения всех книг автора можно обращаться по id Book.objects.filter(author=author_id).
-
-
 
 # Задание 3
 
@@ -67,8 +87,6 @@ def index(request):
 # gte- больше чем и равно
 # lt - меньше чем
 # lte - меньше чем и равно
-
-
 
 # Задание 4
 
